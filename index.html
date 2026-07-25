@@ -56,11 +56,11 @@ max-width:92vw;box-shadow:0 4px 16px rgba(0,0,0,.25);}
 <div class="leg">
 채움 = 확정(직전 완성봉) · <b>점선 테두리+삼각 = 잠정(진행 중 봉, LIVE)</b> · 굵은 안쪽테두리 = 극단 · 칩 숫자 = 경과 봉수<br>
 행: 월/주/일/240분 · 열: BB·크로스·K존·꺾임·MACD · 카드 탭 = 롱/숏 ETF 큐브 · 60초마다 자동 갱신<br>
-잠정 표시는 일봉 행에만 적용(엔진이 장중 계산) · 투자 판단과 금액은 사용자 몫
+잠정 표시: 일봉 행=장중 엔진 실시간, 월봉·주봉 행=진행 중 봉 기준(배치 계산) — 점선이 트레이딩뷰의 '현재 봉' 상태 · 투자 판단과 금액은 사용자 몫
 </div>
 <script>
-const SB="https://vniztytsjkpseodltlda.supabase.co";
-const KEY="sb_publishable_Ro9BjQf5ToNIKagTnTROlw_wiG6fFSK";
+const SB="https://kyxcwmxcqzocevhiouqg.supabase.co";
+const KEY="sb_publishable_PTI_URMb39Z6ni6i6TI-DQ_f1FtbpzA";
 const H={apikey:KEY, authorization:"Bearer "+KEY};
 const ROWS=["월","주","일","4h"],COLH=["BB","크","존","꺾","M"];
 const VM={deep_green:2,dark_green:2,green:1,light_green:1,off:0,na:9,red:-1,light_red:-1,deep_red:-2,dark_red:-2};
@@ -98,7 +98,7 @@ function chip(v,d,pv,tip){
   const dt=tip?` data-tip="${tip.replace(/"/g,"'")}" title="${tip.replace(/"/g,"'")}" onclick="event.stopPropagation();showTip(this)"`:"";
   return `<span class="chip"${dt} style="${s}">${inner}${extra}</span>`;
 }
-function cube(g,label,color,provRow,aname){
+function cube(g,label,color,provRow,aname,pWM){
   let h=`<div class="lbl" style="color:${color}">${label}</div><div class="grid"><div></div>`+COLH.map(c=>`<div class="cl">${c}</div>`).join("");
   g.forEach((row,i)=>{
     h+=`<div class="rl">${ROWS[i]}</div>`;
@@ -109,6 +109,10 @@ function cube(g,label,color,provRow,aname){
         if(j===1)pv=provRow.cross_dir==="green"?1:-1;
         if(j===2)pv=VM[provRow.zone_state];
         if(j===4)pv=VM[provRow.macd_state];
+      }
+      if(pWM){
+        if(i===0&&pWM.M)pv=pWM.M[j];
+        if(i===1&&pWM.W)pv=pWM.W[j];
       }
       let tip=`${aname||""} ${ROWS[i]}봉 ${COLFULL[j]}: ${VNAME[c[0]]??""}`;
       if(c[0]!==9){ tip+= c[2]?` · ${c[2]}부터 ${c[1]+1}봉째`:` · ${c[1]+1}봉째`; }
@@ -135,7 +139,7 @@ function render(){
     }
     html+=`<div class="card" onclick="const d=document.getElementById('dd${ix}');d.style.display=d.style.display==='block'?'none':'block';">
     <div class="hd"><span class="nm">${a.n} <span style="color:var(--mut);font-weight:400">▾</span></span>${rg}${tg}</div>
-    ${cube(a.b,"기준 차트","var(--sec)",useP,a.n)}${lv}
+    ${cube(a.b,"기준 차트","var(--sec)",useP,a.n,a.p)}${lv}
     <div class="det" id="dd${ix}">${cube(a.l.g,"롱 · "+a.l.s,"var(--gtx)",null,a.l.s)}${cube(a.i.g,"숏 · "+a.i.s,"var(--rtx)",null,a.i.s)}</div></div>`;
   });
   cards.innerHTML=html;
