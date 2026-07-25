@@ -1,54 +1,153 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATM MTF 큐브 보드</title>
+<title>ATM MTF 큐브 — LIVE</title>
 <style>
-:root{--s0:#f4f3ee;--s1:#ffffff;--tx:#151515;--sec:#52514e;--mut:#898781;--bd:#dddcd5;
---gbg:#e1f5ee;--gtx:#0f6e56;--gbd:#1d9e75;--rbg:#fcebeb;--rtx:#a32d2d;--rbd:#e24b4a;}
-@media (prefers-color-scheme: dark){:root{--s0:#191918;--s1:#232322;--tx:#f0efe9;--sec:#c3c2b7;
---mut:#898781;--bd:#3a3a37;--gbg:#0b3a2c;--gtx:#5dcaa5;--gbd:#1d9e75;--rbg:#471616;--rtx:#f09595;--rbd:#a32d2d;}}
+:root{--bg:#f4f3ee;--card:#fff;--ink:#171716;--sec:#54534e;--mut:#8b8a83;--bd:#deddd5;
+--gbg:#e2f3ea;--gtx:#0e6b4f;--gbd:#22a06b;--rbg:#fbeaea;--rtx:#a02c2c;--rbd:#d9534f;--chip:#f7f6f1;}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#212120;--ink:#efeee8;--sec:#c0bfb4;
+--mut:#8b8a83;--bd:#3a3a37;--gbg:#10382a;--gtx:#66d1a3;--gbd:#22a06b;--rbg:#421918;--rtx:#f0908d;--rbd:#a03634;--chip:#2a2a28;}}
 *{box-sizing:border-box;margin:0}
-body{background:var(--s0);color:var(--tx);font-family:'Malgun Gothic',system-ui,sans-serif;padding:20px;max-width:1100px;margin:0 auto;}
-h1{font-size:18px;font-weight:600;margin-bottom:2px}
-.sub{font-size:12px;color:var(--mut);margin-bottom:14px}
-#dd{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;align-items:start}
-.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px;cursor:pointer}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:8px}
-.nm{font-size:13px;font-weight:600}
-.pill{border-radius:5px;padding:2px 7px;font-size:11px;font-weight:600}
-.grid{display:grid;grid-template-columns:22px repeat(5,1fr);gap:3px;align-items:center}
-.rl{font-size:11px;color:var(--sec)} .cl{font-size:11px;color:var(--mut);text-align:center}
-.chip{display:flex;align-items:center;justify-content:center;height:24px;border-radius:5px;font-size:11px;font-weight:600}
-.det{display:none;border-top:1px solid var(--bd);margin-top:10px}
-.lbl{font-size:11px;font-weight:600;margin:8px 0 4px}
-.leg{margin-top:16px;font-size:11px;color:var(--mut);line-height:1.8}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,'Malgun Gothic',sans-serif;
+padding:14px 10px 40px;max-width:900px;margin:0 auto;line-height:1.5;}
+h1{font-size:17px;font-weight:700;}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:2px;}
+.sub{font-size:11.5px;color:var(--mut);margin-bottom:12px;}
+.live{font-size:11.5px;font-weight:700;border-radius:12px;padding:3px 10px;}
+.live.on{background:var(--gbg);color:var(--gtx);}
+.live.off{background:var(--chip);color:var(--mut);border:1px solid var(--bd);}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start;}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px;cursor:pointer;}
+.hd{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:7px;}
+.nm{font-size:13px;font-weight:700;margin-right:auto;}
+.rg{font-size:11px;font-weight:700;}
+.pill{border-radius:5px;padding:1px 7px;font-size:11px;font-weight:700;}
+.grid{display:grid;grid-template-columns:22px repeat(5,1fr);gap:2.5px;align-items:center;}
+.cl{font-size:10.5px;color:var(--mut);text-align:center;}
+.rl{font-size:11px;color:var(--sec);}
+.chip{position:relative;display:flex;align-items:center;justify-content:center;height:25px;
+border-radius:5px;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;}
+.tri{position:absolute;top:0;right:0;width:0;height:0;border-left:9px solid transparent;border-top-right-radius:4px;}
+.lv{margin-top:7px;font-size:11px;color:var(--sec);font-variant-numeric:tabular-nums;}
+.det{display:none;border-top:1px solid var(--bd);margin-top:9px;}
+.lbl{font-size:11px;font-weight:700;margin:7px 0 3px;}
+.sec-h{font-size:14px;font-weight:700;margin:20px 0 8px;}
+.sig{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;
+font-size:12px;margin-bottom:6px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;}
+.sig time{color:var(--mut);font-size:11px;}
+.leg{margin-top:16px;font-size:11px;color:var(--mut);line-height:1.9;}
+.err{background:var(--rbg);color:var(--rtx);border-radius:8px;padding:10px 12px;font-size:12.5px;margin:10px 0;}
+button{background:var(--chip);border:1px solid var(--bd);color:var(--ink);border-radius:8px;
+padding:5px 12px;font-size:12px;cursor:pointer;}
 </style></head><body>
-<h1>ATM MTF 큐브 보드</h1>
-<div class="sub">생성: 2026-07-25 15:56 KST · 완성 봉 기준 · 행 월/주/일/240분 · 열 BB·크로스·K존·꺾임·MACD · 카드 클릭 = 롱/숏 ETF 큐브 · 트리거 = WEIGHTS v1.1 판정 (투자 결정은 사용자 몫)</div>
-<div id="dd"></div>
-<div class="leg">칩 숫자 = 상태 경과 봉수 · 굵은 테두리 = 극단(진초록/진빨강) · – = 데이터 없음<br>
-자동 갱신: 매일 06:20 (미국장 마감 후) / 15:50 (국내장 마감 후) · 수동 갱신: make_board.py 실행</div>
+<div class="top">
+  <h1>ATM MTF 큐브 <span style="font-weight:400;color:var(--mut)">LIVE</span></h1>
+  <span id="livebadge" class="live off">연결 중…</span>
+  <button onclick="loadAll()">새로고침</button>
+</div>
+<div class="sub" id="meta">불러오는 중…</div>
+<div id="err"></div>
+<div id="cards"></div>
+<div class="sec-h">최근 신호 (실시간 엔진)</div>
+<div id="signals"><span style="font-size:12px;color:var(--mut)">아직 기록 없음</span></div>
+<div class="leg">
+채움 = 확정(직전 완성봉) · <b>점선 테두리+삼각 = 잠정(진행 중 봉, LIVE)</b> · 굵은 안쪽테두리 = 극단 · 칩 숫자 = 경과 봉수<br>
+행: 월/주/일/240분 · 열: BB·크로스·K존·꺾임·MACD · 카드 탭 = 롱/숏 ETF 큐브 · 60초마다 자동 갱신<br>
+잠정 표시는 일봉 행에만 적용(엔진이 장중 계산) · 투자 판단과 금액은 사용자 몫
+</div>
 <script>
-const DATA={"generated":"2026-07-25 15:56 KST","assets":[{"n":"SOX","r":"red","t":[],"b":[[[-2,12],[1,12],[-2,9],[-1,6],[2,2]],[[-1,0],[-1,2],[0,2],[-1,7],[-2,0]],[[1,2],[1,2],[0,2],[-1,33],[-1,3]],[[2,0],[1,7],[0,1],[-1,53],[1,1]]],"l":{"s":"SOXL","g":[[[-2,5],[1,11],[-2,1],[1,13],[2,2]],[[1,0],[-1,3],[0,2],[-1,7],[-2,0]],[[1,2],[1,2],[0,2],[-1,32],[-1,3]],[[2,0],[1,7],[0,7],[-1,69],[1,1]]]},"i":{"s":"SOXS","g":[[[2,12],[-1,10],[2,11],[1,3],[1,129]],[[1,0],[-1,0],[2,13],[1,2],[2,5]],[[-1,2],[-1,2],[0,14],[1,21],[1,20]],[[-1,1],[-1,7],[0,0],[1,45],[-1,2]]]}},{"n":"NDX","r":"red","t":[["sell","일봉④ 매도 −2U"]],"b":[[[-2,2],[1,2],[-2,1],[-1,6],[2,2]],[[-1,0],[-1,2],[0,2],[-1,6],[1,6]],[[2,0],[-1,1],[0,2],[-1,34],[-2,0]],[[2,3],[-1,0],[0,7],[-1,71],[-2,3]]],"l":{"s":"TQQQ","g":[[[-2,2],[1,2],[-2,1],[-1,6],[2,2]],[[-1,3],[-1,2],[0,2],[-1,6],[-2,0]],[[2,1],[-1,1],[0,2],[-1,34],[-2,0]],[[2,3],[-1,0],[1,0],[-1,71],[-2,3]]]},"i":{"s":"SQQQ","g":[[[2,2],[-1,2],[2,13],[1,6],[1,89]],[[1,0],[1,1],[1,2],[1,6],[2,0]],[[-2,0],[1,8],[0,14],[1,34],[2,0]],[[-2,3],[1,0],[0,14],[1,72],[2,3]]]}},{"n":"SPX","r":"red","t":[["sell","주봉③ 매도 −2U"],["sell","일봉④ 매도 −2U"]],"b":[[[-2,2],[1,2],[-2,12],[-1,6],[2,2]],[[-1,0],[-1,0],[-1,4],[-1,6],[1,6]],[[2,0],[-1,4],[0,4],[-1,34],[-2,0]],[[2,3],[-1,13],[0,1],[-1,19],[-2,0]]],"l":{"s":"UPRO","g":[[[-2,2],[1,2],[-2,1],[-1,6],[2,2]],[[-1,0],[-1,1],[0,3],[-1,6],[1,0]],[[2,0],[-1,4],[0,4],[-1,34],[-2,1]],[[2,3],[-1,14],[0,1],[-1,19],[-2,0]]]},"i":{"s":"SPXU","g":[[[2,2],[-1,10],[2,9],[1,4],[1,2]],[[1,0],[-1,13],[2,1],[1,6],[-1,6]],[[-2,0],[1,4],[0,3],[1,34],[2,0]],[[-2,3],[1,13],[0,11],[1,19],[2,0]]]}},{"n":"KOSPI200","r":"red","t":[],"b":[[[1,4],[1,4],[0,2],[-1,27],[-1,7]],[[1,0],[-1,2],[0,1],[-1,6],[-2,0]],[[2,7],[-1,14],[1,1],[-1,30],[-1,1]],[[1,0],[1,3],[0,6],[-1,49],[1,1]]],"l":{"s":"122630.KS","g":[[[-2,12],[1,2],[-2,8],[-1,3],[2,2]],[[1,0],[-1,2],[0,3],[-1,6],[-2,0]],[[2,0],[-1,0],[1,2],[-1,35],[-1,3]],[[1,0],[1,3],[0,5],[-1,49],[1,1]]]},"i":{"s":"252670.KS","g":[[[2,13],[-1,12],[2,11],[1,3],[-1,3]],[[1,1],[1,2],[1,1],[1,6],[2,6]],[[-2,0],[1,0],[0,6],[1,24],[1,3]],[[-1,1],[-1,3],[0,14],[1,50],[-1,1]]]}},{"n":"NVDA","r":"red","t":[["sell","주봉④ 매도 −5U"]],"b":[[[-2,2],[-1,3],[0,3],[-1,7],[-2,0]],[[-1,1],[-1,3],[0,7],[-1,46],[-2,0]],[[-1,0],[1,12],[0,4],[-1,46],[1,0]],[[1,0],[1,5],[0,13],[-1,19],[-2,0]]],"l":{"s":"NVDL","g":[[[-1,0],[-1,0],[0,11],[9,0],[-2,0]],[[1,0],[-1,3],[0,0],[-1,50],[-2,0]],[[-1,0],[1,12],[0,4],[-1,58],[1,0]],[[1,0],[1,5],[0,13],[-1,19],[-2,0]]]},"i":{"s":"NVD","g":[[[1,0],[1,0],[2,13],[1,0],[1,2]],[[1,0],[1,3],[0,3],[1,46],[2,0]],[[2,2],[-1,12],[1,4],[1,46],[-1,0]],[[-1,0],[-1,5],[1,4],[1,19],[2,0]]]}},{"n":"TSLA","r":"red","t":[["sell","주봉④ 매도 −5U"],["buy","일봉① 매수 +3U (K 0)"]],"b":[[[-1,0],[1,9],[0,16],[-1,64],[-2,0]],[[1,0],[-1,2],[0,11],[1,14],[-2,0]],[[2,4],[-1,7],[2,3],[-1,49],[-2,1]],[[2,13],[-1,4],[2,3],[1,0],[-2,3]]],"l":{"s":"TSLL","g":[[[1,4],[1,8],[0,8],[9,0],[-2,0]],[[2,0],[-1,2],[1,1],[1,14],[-2,0]],[[2,4],[-1,8],[2,4],[1,2],[-2,1]],[[2,13],[-1,4],[2,3],[1,0],[-2,3]]]},"i":{"s":"TSDD","g":[[[1,11],[-1,2],[2,24],[1,7],[2,7]],[[1,0],[1,0],[0,0],[1,29],[2,0]],[[-2,0],[1,7],[-2,0],[1,49],[2,1]],[[9,0],[9,0],[9,0],[9,0],[9,0]]]}},{"n":"GOOGL","r":"red","t":[["buy","일봉① 매수 +3U (K -5)"]],"b":[[[-2,11],[1,10],[-2,1],[-1,4],[1,0]],[[-1,2],[-1,3],[0,7],[-1,8],[-2,4]],[[2,1],[-1,5],[2,0],[1,33],[-2,4]],[[2,7],[-1,11],[2,4],[1,1],[-1,0]]],"l":{"s":"GGLL","g":[[[-2,2],[1,9],[-1,1],[9,0],[1,0]],[[1,0],[-1,3],[0,7],[-1,8],[-2,3]],[[2,2],[-1,5],[2,0],[1,33],[-2,3]],[[2,7],[-1,11],[2,4],[1,1],[-1,0]]]},"i":{"s":"GGLS","g":[[[2,12],[-1,9],[2,7],[1,4],[-1,1]],[[1,6],[1,3],[0,3],[1,8],[2,5]],[[-2,1],[1,5],[-2,0],[-1,33],[2,4]],[[-2,7],[1,11],[-2,4],[-1,1],[1,0]]]}},{"n":"IONQ","r":"red","t":[],"b":[[[-1,0],[-1,6],[0,2],[1,47],[1,0]],[[1,1],[-1,2],[1,1],[1,15],[-2,1]],[[2,15],[-1,1],[2,13],[1,4],[-1,4]],[[2,2],[-1,0],[1,4],[1,11],[1,1]]],"l":{"s":"IONL","g":[[[9,0],[9,0],[9,0],[9,0],[9,0]],[[2,0],[-1,3],[2,0],[1,15],[-2,0]],[[2,15],[-1,1],[2,14],[1,4],[-1,7]],[[2,1],[-1,0],[1,6],[1,11],[1,1]]]},"i":{"s":"IONZ","g":[[[9,0],[9,0],[9,0],[9,0],[9,0]],[[1,3],[1,1],[0,0],[1,6],[2,5]],[[-2,14],[-1,0],[-2,13],[-1,4],[1,3]],[[-2,2],[1,0],[0,6],[-1,11],[2,0]]]}},{"n":"PLTR","r":"green","t":[],"b":[[[1,0],[-1,6],[0,5],[-1,7],[-2,3]],[[1,0],[1,0],[0,0],[-1,48],[-1,2]],[[1,1],[-1,2],[0,4],[1,18],[-2,0]],[[2,5],[-1,6],[1,3],[-1,26],[-1,1]]],"l":{"s":"PLTU","g":[[[9,0],[9,0],[9,0],[9,0],[9,0]],[[1,0],[1,0],[1,2],[1,21],[2,0]],[[1,1],[-1,2],[0,4],[1,18],[1,4]],[[2,8],[-1,10],[2,0],[1,61],[-1,3]]]},"i":{"s":"PLTZ","g":[[[9,0],[9,0],[9,0],[9,0],[9,0]],[[1,2],[1,5],[0,5],[1,36],[1,2]],[[-1,0],[1,2],[0,1],[-1,18],[2,0]],[[-2,5],[1,6],[-1,3],[1,26],[1,1]]]}},{"n":"BTC","r":"red","t":[],"b":[[[2,1],[-1,10],[1,4],[-1,26],[-2,0]],[[1,1],[-1,5],[0,0],[-1,52],[-1,2]],[[1,0],[-1,1],[0,0],[1,50],[1,2]],[[2,4],[-1,18],[1,3],[-1,21],[-1,0]]],"l":{"s":"BITU","g":[[[2,6],[-1,17],[2,4],[1,2],[-1,2]],[[2,6],[-1,5],[1,1],[1,14],[2,1]],[[-1,0],[-1,0],[0,0],[1,32],[1,1]],[[9,0],[9,0],[9,0],[9,0],[9,0]]]},"i":{"s":"SBIT","g":[[[-2,0],[1,11],[0,4],[1,11],[2,1]],[[-1,2],[1,6],[0,7],[1,52],[1,2]],[[1,0],[1,0],[1,0],[-1,32],[-1,1]],[[9,0],[9,0],[9,0],[9,0],[9,0]]]}},{"n":"ETH","r":"green","t":[],"b":[[[2,1],[-1,5],[2,0],[-1,61],[-2,5]],[[1,1],[1,0],[0,1],[-1,46],[2,1]],[[-1,1],[-1,3],[0,1],[1,47],[1,2]],[[2,9],[-1,17],[1,6],[-1,21],[-1,1]]],"l":{"s":"ETHU","g":[[[2,5],[-1,3],[2,4],[9,0],[-1,2]],[[1,0],[1,0],[1,1],[1,2],[2,2]],[[-1,0],[-1,0],[0,0],[1,31],[1,5]],[[9,0],[9,0],[9,0],[9,0],[9,0]]]},"i":{"s":"ETHD","g":[[[1,5],[1,0],[1,0],[1,8],[2,0]],[[1,0],[-1,0],[0,8],[1,43],[1,2]],[[1,0],[1,0],[1,0],[-1,31],[-1,5]],[[9,0],[9,0],[9,0],[9,0],[9,0]]]}}]};
+const SB="https://vniztytsjkpseodltlda.supabase.co";
+const KEY="sb_publishable_Ro9BjQf5ToNIKagTnTROlw_wiG6fFSK";
+const H={apikey:KEY, authorization:"Bearer "+KEY};
 const ROWS=["월","주","일","4h"],COLH=["BB","크","존","꺾","M"];
-function chip(v,d){
- if(v===9)return `<span class="chip" style="background:var(--s1);border:1px solid var(--bd);color:var(--mut)">–</span>`;
- let bg="var(--s1)",fg="var(--mut)",bd="1px solid var(--bd)";
- if(v===2){bg="var(--gbg)";fg="var(--gtx)";bd="2px solid var(--gbd)";}
- else if(v===1){bg="var(--gbg)";fg="var(--gtx)";bd="none";}
- else if(v===-2){bg="var(--rbg)";fg="var(--rtx)";bd="2px solid var(--rbd)";}
- else if(v===-1){bg="var(--rbg)";fg="var(--rtx)";bd="none";}
- return `<span class="chip" style="background:${bg};border:${bd};color:${fg}">${d}</span>`;}
-function cube(g,label,color){
- let h=`<div class="lbl" style="color:${color}">${label}</div><div class="grid"><div></div>`+COLH.map(c=>`<div class="cl">${c}</div>`).join("");
- g.forEach((row,i)=>{h+=`<div class="rl">${ROWS[i]}</div>`+row.map(c=>chip(c[0],c[1])).join("");});
- return h+`</div>`;}
-let html="";
-DATA.assets.forEach((a,ix)=>{
- const rg=a.r==="red"?`<span style="color:var(--rtx);font-size:11px;font-weight:600">하락국면</span>`:(a.r==="green"?`<span style="color:var(--gtx);font-size:11px;font-weight:600">상승국면</span>`:"");
- const tg=a.t.length?a.t.map(([k,v])=>`<span class="pill" style="background:${k==="buy"?"var(--gbg)":"var(--rbg)"};color:${k==="buy"?"var(--gtx)":"var(--rtx)"}">${v}</span>`).join(" "):`<span style="color:var(--mut);font-size:11px">트리거 없음</span>`;
- html+=`<div class="card" onclick="const d=document.getElementById('det${ix}');d.style.display=d.style.display==='block'?'none':'block';">
- <div class="hd"><span class="nm">${a.n} <span style="color:var(--mut);font-weight:400">▾</span></span>${rg}${tg}</div>
- ${cube(a.b,"기준 차트","var(--sec)")}
- <div class="det" id="det${ix}">${cube(a.l.g,"롱 · "+a.l.s,"var(--gtx)")}${cube(a.i.g,"숏 · "+a.i.s,"var(--rtx)")}</div></div>`;});
-document.getElementById("dd").innerHTML=html;
+const VM={deep_green:2,dark_green:2,green:1,light_green:1,off:0,na:9,red:-1,light_red:-1,deep_red:-2,dark_red:-2};
+let board=null, prov={}, provTs=null;
+
+async function jget(path){
+  const r=await fetch(SB+"/rest/v1/"+path,{headers:H});
+  if(!r.ok) throw new Error(r.status+" "+path);
+  return r.json();
+}
+function chipStyle(v){
+  if(v===9)return["var(--chip)","var(--mut)","1px solid var(--bd)"];
+  if(v===2)return["var(--gbg)","var(--gtx)","2px solid var(--gbd)"];
+  if(v===1)return["var(--gbg)","var(--gtx)","none"];
+  if(v===-2)return["var(--rbg)","var(--rtx)","2px solid var(--rbd)"];
+  if(v===-1)return["var(--rbg)","var(--rtx)","none"];
+  return["var(--chip)","var(--mut)","1px solid var(--bd)"];
+}
+function chip(v,d,pv){
+  const[bg,fg,bd]=chipStyle(v);
+  let s=`background:${bg};color:${fg};`+(bd==="none"?"":`box-shadow:inset 0 0 0 ${bd.startsWith("2")?"2px":"1px"} ${bd.split("solid ")[1]};`);
+  let inner=(v===9?"–":d), extra="";
+  if(pv!==undefined&&pv!==null&&pv!==v&&pv!==9){
+    const pc=pv>0?"var(--gbd)":(pv<0?"var(--rbd)":"var(--mut)");
+    s+=`outline:2px dashed ${pc};outline-offset:-2px;`;
+    extra=`<span class="tri" style="border-top:9px solid ${pc}"></span>`;
+  }
+  return `<span class="chip" style="${s}">${inner}${extra}</span>`;
+}
+function cube(g,label,color,provRow){
+  let h=`<div class="lbl" style="color:${color}">${label}</div><div class="grid"><div></div>`+COLH.map(c=>`<div class="cl">${c}</div>`).join("");
+  g.forEach((row,i)=>{
+    h+=`<div class="rl">${ROWS[i]}</div>`;
+    row.forEach((c,j)=>{
+      let pv;
+      if(provRow&&i===2){ // 일봉 행에만 잠정 오버레이 (열: 0 BB, 1 크로스, 2 존, 4 MACD)
+        if(j===0)pv=VM[provRow.bb_state];
+        if(j===1)pv=provRow.cross_dir==="green"?1:-1;
+        if(j===2)pv=VM[provRow.zone_state];
+        if(j===4)pv=VM[provRow.macd_state];
+      }
+      h+=chip(c[0],c[1],pv);
+    });
+  });
+  return h+`</div>`;
+}
+function fresh(ts){ return (Date.now()-new Date(ts).getTime())<15*60*1000; }
+function render(){
+  const cards=document.getElementById("cards");
+  if(!board){cards.innerHTML="";return;}
+  let html="";
+  board.assets.forEach((a,ix)=>{
+    const rg=a.r==="red"?`<span class="rg" style="color:var(--rtx)">하락</span>`:(a.r==="green"?`<span class="rg" style="color:var(--gtx)">상승</span>`:"");
+    const tg=(a.t||[]).map(([k,v])=>`<span class="pill" style="background:${k==="buy"?"var(--gbg)":"var(--rbg)"};color:${k==="buy"?"var(--gtx)":"var(--rtx)"}">${v}</span>`).join("");
+    const p=prov[a.n];
+    const useP=p&&fresh(p.ts)?p:null;
+    let lv="";
+    if(useP){
+      const t=new Date(p.ts);
+      lv=`<div class="lv">LIVE ${Number(p.price).toLocaleString()} · K ${p.aim_k} · %B ${p.pct_b} <span style="color:var(--mut)">(${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")})</span></div>`;
+    }
+    html+=`<div class="card" onclick="const d=document.getElementById('dd${ix}');d.style.display=d.style.display==='block'?'none':'block';">
+    <div class="hd"><span class="nm">${a.n} <span style="color:var(--mut);font-weight:400">▾</span></span>${rg}${tg}</div>
+    ${cube(a.b,"기준 차트","var(--sec)",useP)}${lv}
+    <div class="det" id="dd${ix}">${cube(a.l.g,"롱 · "+a.l.s,"var(--gtx)")}${cube(a.i.g,"숏 · "+a.i.s,"var(--rtx)")}</div></div>`;
+  });
+  cards.innerHTML=html;
+}
+async function loadAll(){
+  const err=document.getElementById("err"); err.innerHTML="";
+  try{
+    const b=await jget("board_json?id=eq.1&select=generated,payload");
+    board=b[0].payload; board.generated=b[0].generated;
+    const pv=await jget("cube_provisional?select=*&order=ts.desc&limit=80");
+    prov={}; provTs=null;
+    for(const r of pv){ if(!prov[r.underlying]){prov[r.underlying]=r; if(!provTs)provTs=r.ts;} }
+    const sg=await jget("signal_events?select=fired_at,underlying,trigger_id,action,units,note&order=fired_at.desc&limit=10");
+    const badge=document.getElementById("livebadge");
+    if(provTs&&fresh(provTs)){ badge.className="live on"; badge.textContent="LIVE ● 엔진 작동 중"; }
+    else if(provTs){ const t=new Date(provTs); badge.className="live off"; badge.textContent=`엔진 대기 (마지막 ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")})`; }
+    else { badge.className="live off"; badge.textContent="엔진 기록 없음"; }
+    document.getElementById("meta").textContent=`확정 큐브 기준: ${board.generated} · 페이지 갱신: ${new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})}`;
+    document.getElementById("signals").innerHTML = sg.length? sg.map(s=>{
+      const t=new Date(s.fired_at);
+      return `<div class="sig"><time>${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,"0")}:${String(t.getMinutes()).padStart(2,"0")}</time><b>${s.underlying}</b> ${s.trigger_id} · ${s.action} ${s.units}U <span style="color:var(--sec)">${s.note||""}</span></div>`;
+    }).join("") : `<span style="font-size:12px;color:var(--mut)">아직 기록 없음 — 첫 신호가 발동되면 여기에 표시됩니다</span>`;
+    render();
+  }catch(e){
+    err.innerHTML=`<div class="err">데이터 로드 실패: ${e.message} — 잠시 후 새로고침 해보세요.</div>`;
+  }
+}
+loadAll();
+setInterval(loadAll, 60000);
 </script></body></html>
