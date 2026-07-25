@@ -38,7 +38,11 @@ font-size:12px;margin-bottom:6px;display:flex;gap:8px;align-items:baseline;flex-
 .err{background:var(--rbg);color:var(--rtx);border-radius:8px;padding:10px 12px;font-size:12.5px;margin:10px 0;}
 button{background:var(--chip);border:1px solid var(--bd);color:var(--ink);border-radius:8px;
 padding:5px 12px;font-size:12px;cursor:pointer;}
+#toast{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:9;
+background:var(--ink);color:var(--bg);border-radius:10px;padding:9px 14px;font-size:12.5px;
+max-width:92vw;box-shadow:0 4px 16px rgba(0,0,0,.25);}
 </style></head><body>
+<div id="toast"></div>
 <div class="top">
   <h1>ATM MTF 큐브 <span style="font-weight:400;color:var(--mut)">LIVE</span></h1>
   <span id="livebadge" class="live off">연결 중…</span>
@@ -55,8 +59,8 @@ padding:5px 12px;font-size:12px;cursor:pointer;}
 잠정 표시는 일봉 행에만 적용(엔진이 장중 계산) · 투자 판단과 금액은 사용자 몫
 </div>
 <script>
-const SB="https://kyxcwmxcqzocevhiouqg.supabase.co";
-const KEY="sb_publishable_PTI_URMb39Z6ni6i6TI-DQ_f1FtbpzA";
+const SB="https://vniztytsjkpseodltlda.supabase.co";
+const KEY="sb_publishable_Ro9BjQf5ToNIKagTnTROlw_wiG6fFSK";
 const H={apikey:KEY, authorization:"Bearer "+KEY};
 const ROWS=["월","주","일","4h"],COLH=["BB","크","존","꺾","M"];
 const VM={deep_green:2,dark_green:2,green:1,light_green:1,off:0,na:9,red:-1,light_red:-1,deep_red:-2,dark_red:-2};
@@ -75,7 +79,14 @@ function chipStyle(v){
   if(v===-1)return["var(--rbg)","var(--rtx)","none"];
   return["var(--chip)","var(--mut)","1px solid var(--bd)"];
 }
-function chip(v,d,pv){
+const VNAME={2:"진초록",1:"초록",0:"무점등","-1":"빨강","-2":"진빨강",9:"데이터 없음"};
+const COLFULL=["BB %B","크로스","K존","꺾임","MACD"];
+function showTip(el){
+  const t=document.getElementById("toast");
+  t.textContent=el.dataset.tip; t.style.display="block";
+  clearTimeout(window._tt); window._tt=setTimeout(()=>t.style.display="none",3500);
+}
+function chip(v,d,pv,tip){
   const[bg,fg,bd]=chipStyle(v);
   let s=`background:${bg};color:${fg};`+(bd==="none"?"":`box-shadow:inset 0 0 0 ${bd.startsWith("2")?"2px":"1px"} ${bd.split("solid ")[1]};`);
   let inner=(v===9?"–":d), extra="";
@@ -84,9 +95,10 @@ function chip(v,d,pv){
     s+=`outline:2px dashed ${pc};outline-offset:-2px;`;
     extra=`<span class="tri" style="border-top:9px solid ${pc}"></span>`;
   }
-  return `<span class="chip" style="${s}">${inner}${extra}</span>`;
+  const dt=tip?` data-tip="${tip.replace(/"/g,"'")}" title="${tip.replace(/"/g,"'")}" onclick="event.stopPropagation();showTip(this)"`:"";
+  return `<span class="chip"${dt} style="${s}">${inner}${extra}</span>`;
 }
-function cube(g,label,color,provRow){
+function cube(g,label,color,provRow,aname){
   let h=`<div class="lbl" style="color:${color}">${label}</div><div class="grid"><div></div>`+COLH.map(c=>`<div class="cl">${c}</div>`).join("");
   g.forEach((row,i)=>{
     h+=`<div class="rl">${ROWS[i]}</div>`;
@@ -98,7 +110,10 @@ function cube(g,label,color,provRow){
         if(j===2)pv=VM[provRow.zone_state];
         if(j===4)pv=VM[provRow.macd_state];
       }
-      h+=chip(c[0],c[1],pv);
+      let tip=`${aname||""} ${ROWS[i]}봉 ${COLFULL[j]}: ${VNAME[c[0]]??""}`;
+      if(c[0]!==9){ tip+= c[2]?` · ${c[2]}부터 ${c[1]+1}봉째`:` · ${c[1]+1}봉째`; }
+      if(pv!==undefined&&pv!==null&&pv!==c[0]&&pv!==9) tip+=` · 잠정→${VNAME[pv]}`;
+      h+=chip(c[0],c[1],pv,tip);
     });
   });
   return h+`</div>`;
@@ -120,8 +135,8 @@ function render(){
     }
     html+=`<div class="card" onclick="const d=document.getElementById('dd${ix}');d.style.display=d.style.display==='block'?'none':'block';">
     <div class="hd"><span class="nm">${a.n} <span style="color:var(--mut);font-weight:400">▾</span></span>${rg}${tg}</div>
-    ${cube(a.b,"기준 차트","var(--sec)",useP)}${lv}
-    <div class="det" id="dd${ix}">${cube(a.l.g,"롱 · "+a.l.s,"var(--gtx)")}${cube(a.i.g,"숏 · "+a.i.s,"var(--rtx)")}</div></div>`;
+    ${cube(a.b,"기준 차트","var(--sec)",useP,a.n)}${lv}
+    <div class="det" id="dd${ix}">${cube(a.l.g,"롱 · "+a.l.s,"var(--gtx)",null,a.l.s)}${cube(a.i.g,"숏 · "+a.i.s,"var(--rtx)",null,a.i.s)}</div></div>`;
   });
   cards.innerHTML=html;
 }
