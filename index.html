@@ -15,13 +15,13 @@ h1{font-size:17px;font-weight:700;}
 .live{font-size:11.5px;font-weight:700;border-radius:12px;padding:3px 10px;}
 .live.on{background:var(--gbg);color:var(--gtx);}
 .live.off{background:var(--chip);color:var(--mut);border:1px solid var(--bd);}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start;}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:start;}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px;cursor:pointer;}
 .hd{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:7px;}
 .nm{font-size:13px;font-weight:700;margin-right:auto;}
 .rg{font-size:11px;font-weight:700;}
 .pill{border-radius:5px;padding:1px 7px;font-size:11px;font-weight:700;}
-.grid{display:grid;grid-template-columns:22px repeat(5,1fr);gap:2.5px;align-items:center;}
+.grid{display:grid;grid-template-columns:22px repeat(6,1fr);gap:2.5px;align-items:center;}
 .cl{font-size:10.5px;color:var(--mut);text-align:center;}
 .rl{font-size:11px;color:var(--sec);}
 .chip{position:relative;display:flex;align-items:center;justify-content:center;height:25px;
@@ -55,14 +55,14 @@ max-width:92vw;box-shadow:0 4px 16px rgba(0,0,0,.25);}
 <div id="signals"><span style="font-size:12px;color:var(--mut)">아직 기록 없음</span></div>
 <div class="leg">
 채움 = 확정(직전 완성봉) · <b>점선 테두리+삼각 = 잠정(진행 중 봉, LIVE)</b> · 굵은 안쪽테두리 = 극단 · 칩 숫자 = 경과 봉수<br>
-행: 월/주/일/240분 · 열: BB·크로스·K존·꺾임·MACD · 카드 탭 = 롱/숏 ETF 큐브 · 60초마다 자동 갱신<br>
+행: 월/주/일/240분 · 열: BB관통·AIM크로스·스토(2,3,2)·K존·꺾임·MACD · 카드 탭 = 롱/숏 ETF 큐브 · 60초마다 자동 갱신<br>
 잠정 표시: 일봉 행=장중 엔진 실시간, 월봉·주봉 행=진행 중 봉 기준(배치 계산) — 점선이 트레이딩뷰의 '현재 봉' 상태 · 투자 판단과 금액은 사용자 몫
 </div>
 <script>
 const SB="https://kyxcwmxcqzocevhiouqg.supabase.co";
 const KEY="sb_publishable_PTI_URMb39Z6ni6i6TI-DQ_f1FtbpzA";
 const H={apikey:KEY, authorization:"Bearer "+KEY};
-const ROWS=["월","주","일","4h"],COLH=["BB","크","존","꺾","M"];
+const ROWS=["월","주","일","4h"],COLH=["BB","크","스","존","꺾","M"];
 const VM={deep_green:2,dark_green:2,green:1,light_green:1,off:0,na:9,red:-1,light_red:-1,deep_red:-2,dark_red:-2};
 let board=null, prov={}, provTs=null;
 
@@ -80,7 +80,7 @@ function chipStyle(v){
   return["var(--chip)","var(--mut)","1px solid var(--bd)"];
 }
 const VNAME={2:"진초록",1:"초록",0:"무점등","-1":"빨강","-2":"진빨강",9:"데이터 없음"};
-const COLFULL=["BB %B","크로스","K존","꺾임","MACD"];
+const COLFULL=["BB 관통","AIM 크로스","스토(2,3,2) 크로스","K존","꺾임","MACD"];
 function showTip(el){
   const t=document.getElementById("toast");
   t.textContent=el.dataset.tip; t.style.display="block";
@@ -105,10 +105,11 @@ function cube(g,label,color,provRow,aname,pWM){
     row.forEach((c,j)=>{
       let pv;
       if(provRow&&i===2){ // 일봉 행에만 잠정 오버레이 (열: 0 BB, 1 크로스, 2 존, 4 MACD)
-        if(j===0)pv=VM[provRow.bb_state];
+        if(j===0&&provRow.bb_state&&provRow.bb_state!=="na")pv=VM[provRow.bb_state];
         if(j===1)pv=provRow.cross_dir==="green"?1:-1;
-        if(j===2)pv=VM[provRow.zone_state];
-        if(j===4)pv=VM[provRow.macd_state];
+        if(j===2&&provRow.sto_dir)pv=provRow.sto_dir==="green"?1:-1;
+        if(j===3)pv=VM[provRow.zone_state];
+        if(j===5)pv=VM[provRow.macd_state];
       }
       if(pWM){
         if(i===0&&pWM.M)pv=pWM.M[j];
